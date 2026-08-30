@@ -205,9 +205,9 @@ export default function App() {
         position: "relative",
         display: "flex",
         flexDirection: "column",
-        justifyContent: "center",
+        justifyContent: "flex-start",
         alignItems: "center",
-        padding: "16px",
+        padding: "24px 16px",
       }}
     >
       {/* Leaderboard toggle */}
@@ -242,7 +242,7 @@ export default function App() {
         />
       )}
 
-      <div style={{ width: "100%", maxWidth: "min(440px, 95vw)", margin: "0 auto" }}>
+      <div style={{ width: "100%", maxWidth: 440, margin: "0 auto" }}>
         <div className="text-center mb-6">
           <div
             style={{
