@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">الغريب</string>
+    <string name="title_activity_main">الغريب</string>
+    <string name="package_name">com.impostergame.app</string>
+    <string name="custom_url_scheme">com.impostergame.app</string>
+</resources>

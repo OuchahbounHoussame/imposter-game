@@ -1,0 +1,4 @@
+node_modules/
+.vite/
+android/.gradle/
+android/local.properties
