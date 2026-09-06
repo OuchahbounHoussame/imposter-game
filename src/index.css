@@ -25,9 +25,77 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
+  /* Theme variables for CSS-in-JS bindings (Light theme default) */
+  --color-ink: #F5F3EF;
+  --color-panel: #FFFFFF;
+  --color-panel-soft: #F0EDE6;
+  --color-gold: #A0782E;
+  --color-gold-soft: #8A641B;
+  --color-cream: #1C1E24;
+  --color-muted: #6B7280;
+  --color-red-stamp: #B91C1C;
+  --color-green-stamp: #15803D;
+  --color-hairline: #D1D5DB;
+
   @media (max-width: 1024px) {
     font-size: 16px;
   }
+}
+
+/* Explicit Light Theme override */
+:root.light-theme {
+  --text: #6b6375;
+  --text-h: #08060d;
+  --bg: #fff;
+  --border: #e5e4e7;
+  --code-bg: #f4f3ec;
+  --accent: #aa3bff;
+  --accent-bg: rgba(170, 59, 255, 0.1);
+  --accent-border: rgba(170, 59, 255, 0.5);
+  --social-bg: rgba(244, 243, 236, 0.5);
+  --shadow:
+    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+
+  --color-ink: #F5F3EF;
+  --color-panel: #FFFFFF;
+  --color-panel-soft: #F0EDE6;
+  --color-gold: #A0782E;
+  --color-gold-soft: #8A641B;
+  --color-cream: #1C1E24;
+  --color-muted: #6B7280;
+  --color-red-stamp: #B91C1C;
+  --color-green-stamp: #15803D;
+  --color-hairline: #D1D5DB;
+}
+
+/* Explicit Dark Theme override */
+:root.dark-theme {
+  --text: #9ca3af;
+  --text-h: #f3f4f6;
+  --bg: #16171d;
+  --border: #2e303a;
+  --code-bg: #1f2028;
+  --accent: #c084fc;
+  --accent-bg: rgba(192, 132, 252, 0.15);
+  --accent-border: rgba(192, 132, 252, 0.5);
+  --social-bg: rgba(47, 48, 58, 0.5);
+  --shadow:
+    rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+
+  --color-ink: #0F1115;
+  --color-panel: #1A1D24;
+  --color-panel-soft: #22262F;
+  --color-gold: #C9A15A;
+  --color-gold-soft: #E4C98A;
+  --color-cream: #EDE6D6;
+  --color-muted: #8B8F9A;
+  --color-red-stamp: #A64B4B;
+  --color-green-stamp: #5C8B5C;
+  --color-hairline: #33363F;
+}
+
+:root.dark-theme #social .button-icon {
+  filter: invert(1) brightness(2);
 }
 
 *,
@@ -37,7 +105,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(.light-theme) {
     --text: #9ca3af;
     --text-h: #f3f4f6;
     --bg: #16171d;
@@ -49,11 +117,27 @@
     --social-bg: rgba(47, 48, 58, 0.5);
     --shadow:
       rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+
+    --color-ink: #0F1115;
+    --color-panel: #1A1D24;
+    --color-panel-soft: #22262F;
+    --color-gold: #C9A15A;
+    --color-gold-soft: #E4C98A;
+    --color-cream: #EDE6D6;
+    --color-muted: #8B8F9A;
+    --color-red-stamp: #A64B4B;
+    --color-green-stamp: #5C8B5C;
+    --color-hairline: #33363F;
   }
 
-  #social .button-icon {
+  :root:not(.light-theme) #social .button-icon {
     filter: invert(1) brightness(2);
   }
+}
+
+/* Global transitions for theme toggling */
+:root, body, #root, div, input, select, button {
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 body {

@@ -14,6 +14,24 @@ export default function App() {
   const [phase, setPhase] = useState("setup");
   // setup | passing | discuss | voting | votingDone | impostorGuess | final
 
+  const [theme, setTheme] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("theme");
+      if (saved) return saved;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    return "dark";
+  });
+
+  useEffect(() => {
+    const root = window.document.documentElement;
+    root.classList.remove("light-theme", "dark-theme");
+    root.classList.add(`${theme}-theme`);
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((prev) => (prev === "light" ? "dark" : "light"));
+
   const [playerCount, setPlayerCount] = useState(5);
   const [names, setNames] = useState(["", "", "", "", ""]);
   const [category, setCategory] = useState("عشوائي");
@@ -210,6 +228,31 @@ export default function App() {
         padding: "24px 16px",
       }}
     >
+      {/* Theme toggle */}
+      <button
+        onClick={toggleTheme}
+        style={{
+          position: "absolute",
+          top: 16,
+          right: 16,
+          background: COLORS.panelSoft,
+          border: `1px solid ${COLORS.gold}`,
+          color: COLORS.goldSoft,
+          borderRadius: "50%",
+          width: 32,
+          height: 32,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          cursor: "pointer",
+          zIndex: 20,
+          fontSize: 16,
+        }}
+        aria-label="Toggle Theme"
+      >
+        {theme === "light" ? "🌙" : "☀️"}
+      </button>
+
       {/* Leaderboard toggle */}
       {showLbButton && (
         <button
