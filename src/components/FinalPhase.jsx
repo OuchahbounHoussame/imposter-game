@@ -13,20 +13,23 @@ export default function FinalPhase({
   resetRound,
 }) {
   return (
-    <div style={{
-      background: COLORS.panel,
-      border: `1px solid ${COLORS.hairline}`,
-      borderRadius: 14,
-      padding: "20px",
-      textAlign: "center",
-      position: "relative",
-      overflow: "hidden",
-      display: "flex",
-      flexDirection: "column",
-      gap: "16px",
-      maxHeight: "80vh",
-      overflowY: "auto",
-    }}>
+    <div
+      className="animate-phase-entry"
+      style={{
+        background: COLORS.panel,
+        border: `1px solid ${COLORS.hairline}`,
+        borderRadius: 14,
+        padding: "20px",
+        textAlign: "center",
+        position: "relative",
+        overflow: "hidden",
+        display: "flex",
+        flexDirection: "column",
+        gap: "16px",
+        maxHeight: "80vh",
+        overflowY: "auto",
+      }}
+    >
       <DossierBG />
       <div>
         <div style={{ color: COLORS.muted, fontSize: 13 }}>الفئة: {catUsed}</div>
@@ -36,6 +39,7 @@ export default function FinalPhase({
       </div>
 
       <div
+        className="animate-stamp-in"
         style={{
           color: COLORS.redStamp,
           border: `3px solid ${COLORS.redStamp}`,
@@ -46,14 +50,15 @@ export default function FinalPhase({
           fontSize: 18,
           fontWeight: 700,
           transform: "rotate(-4deg)",
-          alignSelf: "center"
+          alignSelf: "center",
+          boxShadow: "0 0 20px rgba(166, 75, 75, 0.4)",
         }}
       >
         الغريب: {playerLabel(impostorIndex)}
       </div>
 
       <div style={{ color: COLORS.goldSoft, fontSize: 14, fontWeight: 600, textAlign: "right" }}>
-        الترتيب
+        الترتيب النهائي
       </div>
       <div className="flex flex-col gap-2" style={{ textAlign: "right" }}>
         {sortedIdx().map((i) => (
@@ -68,10 +73,12 @@ export default function FinalPhase({
               border: `1px solid ${i === impostorIndex ? COLORS.redStamp : COLORS.hairline}`,
             }}
           >
-            <span style={{ color: i === impostorIndex ? COLORS.redStamp : COLORS.cream }}>
+            <span style={{ color: i === impostorIndex ? COLORS.redStamp : COLORS.cream, fontWeight: 600 }}>
               {playerLabel(i)} {i === impostorIndex ? "(الغريب)" : ""}
             </span>
-            <span style={{ color: COLORS.gold, fontFamily: DISPLAY_FONT, fontSize: 16 }}>{scores[i]} نقطة</span>
+            <span style={{ color: COLORS.gold, fontFamily: DISPLAY_FONT, fontSize: 16, fontWeight: 700 }}>
+              {scores[i]} نقطة
+            </span>
           </div>
         ))}
       </div>

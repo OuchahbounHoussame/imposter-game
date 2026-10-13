@@ -9,8 +9,21 @@ import VotingPhase from "./components/VotingPhase";
 import VotingDonePhase from "./components/VotingDonePhase";
 import ImpostorGuessPhase from "./components/ImpostorGuessPhase";
 import FinalPhase from "./components/FinalPhase";
+import GameIntro from "./components/GameIntro";
+
+import { setSoundMuted } from "./components/sound";
 
 export default function App() {
+  // ── Intro ──────────────────────────────────────────────────────────────
+  const [showIntro, setShowIntro] = useState(true);
+  const [soundMuted, setMutedState] = useState(false);
+
+  const toggleSound = () => {
+    const next = !soundMuted;
+    setMutedState(next);
+    setSoundMuted(next);
+  };
+
   const [phase, setPhase] = useState("setup");
   // setup | passing | discuss | voting | votingDone | impostorGuess | final
 
@@ -213,9 +226,15 @@ export default function App() {
   const showLbButton = phase !== "setup" && phase !== "passing";
 
   return (
-    <div
-      dir="rtl"
-      style={{
+    <>
+      {/* ── Intro (position:fixed, z=9999 — game renders beneath) ── */}
+      {showIntro && (
+        <GameIntro onFinish={() => setShowIntro(false)} />
+      )}
+
+      <div
+        dir="rtl"
+        style={{
         minHeight: "100svh",
         background: `radial-gradient(1200px 600px at 50% -10%, ${COLORS.panel}, ${COLORS.ink})`,
         fontFamily: BODY_FONT,
@@ -231,6 +250,7 @@ export default function App() {
       {/* Theme toggle */}
       <button
         onClick={toggleTheme}
+        className="btn-interactive"
         style={{
           position: "absolute",
           top: 16,
@@ -251,6 +271,32 @@ export default function App() {
         aria-label="Toggle Theme"
       >
         {theme === "light" ? "🌙" : "☀️"}
+      </button>
+
+      {/* Sound toggle */}
+      <button
+        onClick={toggleSound}
+        className="btn-interactive"
+        style={{
+          position: "absolute",
+          top: 16,
+          right: 56,
+          background: COLORS.panelSoft,
+          border: `1px solid ${COLORS.gold}`,
+          color: COLORS.goldSoft,
+          borderRadius: "50%",
+          width: 32,
+          height: 32,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          cursor: "pointer",
+          zIndex: 20,
+          fontSize: 14,
+        }}
+        aria-label="Toggle Sound"
+      >
+        {soundMuted ? "🔇" : "🔊"}
       </button>
 
       {/* Leaderboard toggle */}
@@ -396,6 +442,7 @@ export default function App() {
           />
         )}
       </div>
-    </div>
+      </div>
+    </>
   );
 }

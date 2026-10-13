@@ -1,4 +1,8 @@
 node_modules/
 .vite/
+.vscode/
+.idea/
+android/.idea/
 android/.gradle/
 android/local.properties
+

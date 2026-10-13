@@ -1,4 +1,14 @@
+/* ─── Tailwind v4 ────────────────────────────────────────────────────────── */
+@import "tailwindcss";
+
+/* Custom keyframes exposed as Tailwind utilities via @theme */
+@theme {
+  /* animate-shake — used in GameIntro phase-3 screen shake */
+  --animate-shake: gi-shake 0.55s ease;
+}
+
 :root {
+
   --text: #6b6375;
   --text-h: #08060d;
   --bg: #fff;
@@ -266,3 +276,151 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* ─── GameIntro animations ──────────────────────────────────────────────── */
+
+@keyframes gi-radar-sweep {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes gi-ping {
+  0%   { transform: scale(0.6); opacity: 0.8; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+@keyframes gi-pulse-scan {
+  0%, 100% { opacity: 1; letter-spacing: 0.18em; }
+  50%       { opacity: 0.55; letter-spacing: 0.28em; }
+}
+
+@keyframes gi-alert-flicker {
+  0%, 100% { opacity: 1; }
+  8%        { opacity: 0.85; }
+  20%       { opacity: 1; }
+  45%       { opacity: 0.9; }
+  60%       { opacity: 1; }
+}
+
+@keyframes gi-glitch-h {
+  0%,  100% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+  10%        { clip-path: inset(10% 0 60% 0); transform: translate(-4px, 1px); }
+  20%        { clip-path: inset(50% 0 20% 0); transform: translate(4px, -1px); }
+  30%        { clip-path: inset(80% 0 5%  0); transform: translate(-3px, 0); }
+  40%        { clip-path: inset(30% 0 50% 0); transform: translate(3px, 1px); }
+  50%        { clip-path: inset(0   0 0   0); transform: translate(0); }
+}
+
+@keyframes gi-title-in {
+  0%   { opacity: 0; transform: scale(1.18); filter: blur(8px); }
+  60%  { opacity: 1; transform: scale(0.97); filter: blur(0); }
+  80%  { transform: scale(1.02); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+@keyframes gi-subtitle-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gi-scanline {
+  from { background-position: 0 0; }
+  to   { background-position: 0 100%; }
+}
+
+@keyframes gi-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes gi-shake {
+  0%,  100% { transform: translate(0, 0) rotate(0deg); }
+  10%        { transform: translate(-5px, -2px) rotate(-0.4deg); }
+  20%        { transform: translate( 5px,  2px) rotate( 0.4deg); }
+  30%        { transform: translate(-4px,  1px) rotate(-0.3deg); }
+  40%        { transform: translate( 4px, -1px) rotate( 0.3deg); }
+  50%        { transform: translate(-2px,  2px) rotate(-0.2deg); }
+  60%        { transform: translate( 2px, -2px) rotate( 0.2deg); }
+  70%        { transform: translate(-1px,  1px) rotate( 0); }
+  80%        { transform: translate( 1px, -1px) rotate( 0); }
+  90%        { transform: translate(0, 0); }
+}
+
+@keyframes gi-eye-ping {
+  0%   { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+
+@keyframes gi-eye-glow-pulse {
+  0%,  100% { opacity: 0.85; filter: blur(0px); }
+  50%        { opacity: 1;    filter: blur(1.5px); }
+}
+
+@keyframes gi-logo-in {
+  0%   { opacity: 0; transform: scale(0.88) translateY(10px); filter: blur(6px); }
+  60%  { opacity: 1; transform: scale(1.03) translateY(-2px); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1)    translateY(0);    filter: blur(0); }
+}
+
+@keyframes gi-text-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Motion Graphics & SFX Feedback Styles ──────────────────────────────── */
+
+@keyframes phaseEntry {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(12px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes stampIn {
+  0% {
+    opacity: 0;
+    transform: scale(2.2) rotate(-15deg);
+    filter: blur(8px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-4deg);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+  }
+}
+
+@keyframes goldShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-phase-entry {
+  animation: phaseEntry 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-stamp-in {
+  animation: stampIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.btn-interactive {
+  transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-interactive:active {
+  transform: scale(0.96);
+}
+
+.btn-interactive:hover {
+  filter: brightness(1.08);
+}
+

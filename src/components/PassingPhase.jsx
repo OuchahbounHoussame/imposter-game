@@ -2,6 +2,7 @@ import React from "react";
 import { COLORS, DISPLAY_FONT } from "./constants";
 import DossierBG from "./DossierBG";
 import GoldButton from "./GoldButton";
+import { playCardFlip } from "./sound";
 
 export default function PassingPhase({
   current,
@@ -15,8 +16,15 @@ export default function PassingPhase({
   catUsed,
   word,
 }) {
+  const onCardClick = () => {
+    if (!flipped && !advancing) {
+      playCardFlip();
+      handleReveal();
+    }
+  };
+
   return (
-    <div className="flex flex-col items-center w-full">
+    <div className="flex flex-col items-center w-full animate-phase-entry">
       <div style={{ color: COLORS.muted, fontSize: 13, marginBottom: 6 }}>
         {current + 1} / {playerCount}
       </div>
@@ -25,8 +33,15 @@ export default function PassingPhase({
       </div>
 
       <div
-        onClick={() => !flipped && !advancing && handleReveal()}
-        style={{ width: "100%", maxWidth: 280, aspectRatio: "280/380", position: "relative", cursor: flipped || advancing ? "default" : "pointer", perspective: 1200 }}
+        onClick={onCardClick}
+        style={{
+          width: "100%",
+          maxWidth: 280,
+          aspectRatio: "280/380",
+          position: "relative",
+          cursor: flipped || advancing ? "default" : "pointer",
+          perspective: 1200,
+        }}
       >
         <div
           style={{
@@ -52,7 +67,7 @@ export default function PassingPhase({
               alignItems: "center",
               justifyContent: "center",
               overflow: "hidden",
-              transform: "rotateY(0deg)", // Explicitly set for Safari
+              transform: "rotateY(0deg)",
             }}
           >
             <DossierBG />
@@ -70,6 +85,7 @@ export default function PassingPhase({
                 fontSize: 13,
                 textAlign: "center",
                 lineHeight: 1.3,
+                boxShadow: "0 0 16px rgba(201, 161, 90, 0.2)",
               }}
             >
               سري
@@ -99,6 +115,7 @@ export default function PassingPhase({
             {current === impostorIndex ? (
               <>
                 <div
+                  className="animate-stamp-in"
                   style={{
                     color: COLORS.redStamp,
                     border: `3px solid ${COLORS.redStamp}`,
@@ -109,7 +126,8 @@ export default function PassingPhase({
                     fontWeight: 700,
                     transform: "rotate(-6deg)",
                     letterSpacing: 2,
-                    textAlign: "center"
+                    textAlign: "center",
+                    boxShadow: "0 0 20px rgba(166, 75, 75, 0.4)",
                   }}
                 >
                   أنت الغريب
@@ -132,6 +150,7 @@ export default function PassingPhase({
                     border: `2px solid ${COLORS.gold}`,
                     borderRadius: 10,
                     padding: "8px 16px",
+                    boxShadow: "0 0 16px rgba(201, 161, 90, 0.2)",
                   }}
                 >
                   {word}

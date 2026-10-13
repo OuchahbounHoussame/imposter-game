@@ -1,6 +1,7 @@
 import React from "react";
 import { COLORS, DISPLAY_FONT } from "./constants";
 import GoldButton from "./GoldButton";
+import { playSuccess, playFail } from "./sound";
 
 export default function ImpostorGuessPhase({
   impostorIndex,
@@ -11,19 +12,32 @@ export default function ImpostorGuessPhase({
   word,
   setPhase,
 }) {
+  const handlePick = (w) => {
+    if (guessPicked) return;
+    if (w === word) {
+      playSuccess();
+    } else {
+      playFail();
+    }
+    pickGuess(w);
+  };
+
   return (
-    <div style={{
-      background: COLORS.panel,
-      border: `1px solid ${COLORS.hairline}`,
-      borderRadius: 14,
-      padding: "20px",
-      textAlign: "center",
-      display: "flex",
-      flexDirection: "column",
-      gap: "16px",
-      maxHeight: "80vh",
-      overflowY: "auto",
-    }}>
+    <div
+      className="animate-phase-entry"
+      style={{
+        background: COLORS.panel,
+        border: `1px solid ${COLORS.hairline}`,
+        borderRadius: 14,
+        padding: "20px",
+        textAlign: "center",
+        display: "flex",
+        flexDirection: "column",
+        gap: "16px",
+        maxHeight: "80vh",
+        overflowY: "auto",
+      }}
+    >
       <div>
         <div style={{ color: COLORS.redStamp, fontFamily: DISPLAY_FONT, fontSize: 20, fontWeight: 700 }}>
           دور الغريب: {playerLabel(impostorIndex)}
@@ -46,8 +60,9 @@ export default function ImpostorGuessPhase({
           return (
             <button
               key={w}
-              onClick={() => pickGuess(w)}
+              onClick={() => handlePick(w)}
               disabled={!!guessPicked}
+              className="btn-interactive"
               style={{
                 background: COLORS.panelSoft,
                 border: `1px solid ${borderColor}`,
@@ -55,7 +70,9 @@ export default function ImpostorGuessPhase({
                 borderRadius: 8,
                 padding: "16px 8px",
                 fontSize: 14,
+                fontWeight: 600,
                 cursor: guessPicked ? "default" : "pointer",
+                boxShadow: isPicked ? (isCorrect ? "0 0 12px rgba(92, 139, 92, 0.4)" : "0 0 12px rgba(166, 75, 75, 0.4)") : "none",
               }}
             >
               {w}
@@ -65,12 +82,12 @@ export default function ImpostorGuessPhase({
       </div>
 
       {guessPicked && (
-        <>
-          <div style={{ color: guessPicked === word ? COLORS.greenStamp : COLORS.redStamp, fontSize: 14 }}>
-            {guessPicked === word ? "صحيح! ربحتي نقطة" : `غالط، الكلمة كانت: ${word}`}
+        <div className="flex flex-col gap-3 animate-phase-entry">
+          <div style={{ color: guessPicked === word ? COLORS.greenStamp : COLORS.redStamp, fontSize: 15, fontWeight: 700 }}>
+            {guessPicked === word ? "صحيح! ربحتي نقطة 🎯" : `غالط، الكلمة كانت: ${word}`}
           </div>
           <GoldButton onClick={() => setPhase("final")}>شوف الترتيب</GoldButton>
-        </>
+        </div>
       )}
     </div>
   );

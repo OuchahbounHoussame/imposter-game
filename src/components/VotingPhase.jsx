@@ -1,6 +1,7 @@
 import React from "react";
 import { COLORS } from "./constants";
 import GoldButton from "./GoldButton";
+import { playVote } from "./sound";
 
 export default function VotingPhase({
   voterIndex,
@@ -10,18 +11,26 @@ export default function VotingPhase({
   castVote,
   nextVoter,
 }) {
+  const handleVoteClick = (idx) => {
+    playVote();
+    castVote(idx);
+  };
+
   return (
-    <div style={{
-      background: COLORS.panel,
-      border: `1px solid ${COLORS.hairline}`,
-      borderRadius: 14,
-      padding: "20px",
-      display: "flex",
-      flexDirection: "column",
-      gap: "16px",
-      maxHeight: "80vh",
-      overflowY: "auto",
-    }}>
+    <div
+      className="animate-phase-entry"
+      style={{
+        background: COLORS.panel,
+        border: `1px solid ${COLORS.hairline}`,
+        borderRadius: 14,
+        padding: "20px",
+        display: "flex",
+        flexDirection: "column",
+        gap: "16px",
+        maxHeight: "80vh",
+        overflowY: "auto",
+      }}
+    >
       <div style={{ color: COLORS.muted, fontSize: 13, textAlign: "center" }}>
         {voterIndex + 1} / {playerCount}
       </div>
@@ -36,7 +45,8 @@ export default function VotingPhase({
             return (
               <button
                 key={i}
-                onClick={() => castVote(i)}
+                onClick={() => handleVoteClick(i)}
+                className="btn-interactive"
                 style={{
                   background: COLORS.panelSoft,
                   border: `1px solid ${COLORS.hairline}`,
@@ -54,7 +64,7 @@ export default function VotingPhase({
           })}
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-4">
+        <div className="flex flex-col items-center gap-4 animate-phase-entry">
           <div
             style={{
               color: COLORS.goldSoft,
@@ -63,6 +73,7 @@ export default function VotingPhase({
               padding: "16px 20px",
               fontSize: 15,
               textAlign: "center",
+              boxShadow: "0 0 16px rgba(201, 161, 90, 0.2)",
             }}
           >
             تصويتك اتسجل. خبّي وسلّم للي بعدك.
