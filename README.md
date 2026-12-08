@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="public/logo-mascot.png" alt="الغريب — Al-Gharib Logo" width="110" style="border-radius: 24px;" />
+<img src="public/logo-mascot.png" alt="Al-Gharib — Imposter Game Logo" width="110" style="border-radius: 24px;" />
 
-# الغريب — Al-Gharib (Imposter Game)
+# Al-Gharib — Imposter Game
 
 **A Moroccan social-deduction pass-and-play party game for 3–8 players, built for Web & Android.**
 
@@ -19,26 +19,26 @@
 
 ## Overview
 
-**الغريب (Al-Gharib)** is a fast-paced Arabic/Moroccan social deduction game designed to be played on a single phone passed around a group of friends (**3 to 8 players**). Everyone receives the same secret word — except one player, **«الغريب» (The Imposter)**, who must blend in during discussion without getting caught.
+**Al-Gharib (Imposter Game)** is a fast-paced social deduction game designed to be played on a single phone passed around a group of friends (**3 to 8 players**). Everyone receives the same secret word — except one player, **the Imposter**, who must blend in during discussion without getting caught.
 
 ---
 
 ## Key Features
 
-- **Suspect Lineup Intro («طابور المشتبه فيهم»)**
+- **Suspect Lineup Intro**
   - Noir interrogation-table intro featuring player suspect cards, a decelerating flashlight sweep with tick SFX, a neutral dead-center stop (never spoiling the imposter), a glowing red-eyed mascot reveal, and a red dossier stamp slam with screen shake & haptic feedback (tap anywhere to skip).
 - **Playing-Card Shuffle, Deal & Zoom Choreography**
-  - Smooth GPU-accelerated deck shuffle, staggered one-by-one card dealing into a responsive phone grid (`3–8` players), smooth zoom onto the active player's dossier card, and a 3D card flip to reveal the secret word or **«أنت الغريب»**.
+  - Smooth GPU-accelerated deck shuffle, staggered one-by-one card dealing into a responsive phone grid (`3–8` players), smooth zoom onto the active player's dossier card, and a 3D card flip to reveal the secret word or the Imposter role.
 - **Moroccan Cultural Identity**
-  - 9 curated Arabic/Moroccan word categories (*Moroccan Food, Moroccan Movies & Series, School & Neighborhood Memories, Social Media, Sports, Professions, Fruits, Countries, Animals*) + one-tap Moroccan funny nickname generator (*الحاج، مول الطاكسي، مول الحانوت...*), colored player avatars, and automatic `localStorage` name persistence.
+  - 9 curated Moroccan word categories (*Moroccan Food, Moroccan Movies & Series, School & Neighborhood Memories, Social Media, Sports, Professions, Fruits, Countries, Animals*) + one-tap Moroccan funny nickname generator, colored player avatars, and automatic `localStorage` name persistence.
 - **Flexible Discussion Phase**
   - Choose between **Open Discussion (no timer)** or a circular SVG countdown timer (`1`, `2`, or `3` minutes) with pause/resume, `+30s` extension, and final-5-seconds warning audio cues.
 - **Private Voting, Last-Chance Imposter Guess & Leaderboard**
   - Pass-and-play voting with self-vote prevention, dramatic imposter reveal, an 8-word last-chance guess for the imposter to steal a point, and persistent multi-round score tracking.
 - **Zero-Asset Web Audio & Haptic Engine**
   - 100% offline procedural Web Audio API sound synthesis (clicks, selection pops, card deal ticks, card flips, stamp slams, timer chimes) paired with subtle mobile haptic feedback (`navigator.vibrate`) and a quick mute toggle.
-- **Mobile-First RTL UI & Dark/Light Themes**
-  - Crafted in RTL Arabic using **Aref Ruqaa** (display calligraphy) and **Cairo** (UI typography), crisp **Lucide** SVG icons, an interactive **«كيفاش نلعبو؟»** (How to Play) rules modal, Dark/Light mode toggle, and Android safe-area support.
+- **Mobile-First UI & Dark/Light Themes**
+  - Crafted with **Aref Ruqaa** (display) and **Cairo** (UI typography), crisp **Lucide** SVG icons, an interactive **How to Play** rules modal, Dark/Light mode toggle, and Android safe-area support.
 
 ---
 
@@ -153,7 +153,7 @@ imposter-game/
 │   ├── index.css                    # Theme tokens (dark/light), animations & base styles
 │   ├── main.jsx                     # React entry point
 │   └── components/
-│       ├── GameIntro.jsx            # "طابور المشتبه فيهم" Suspect Lineup intro
+│       ├── GameIntro.jsx            # Suspect Lineup intro animation
 │       ├── SetupPhase.jsx           # 2-step setup (players, avatars, categories, timer)
 │       ├── PassingPhase.jsx         # Shuffle -> responsive grid -> zoom -> 3D card flip
 │       ├── DiscussPhase.jsx         # Open discussion or circular SVG countdown timer
@@ -161,15 +161,15 @@ imposter-game/
 │       ├── VotingDonePhase.jsx      # Dramatic imposter reveal & vote breakdown
 │       ├── ImpostorGuessPhase.jsx   # 8-option last-chance word guess for the imposter
 │       ├── FinalPhase.jsx           # Round summary & final scoreboard
-│       ├── HowToPlayModal.jsx       # Interactive "كيفاش نلعبو؟" rules modal
+│       ├── HowToPlayModal.jsx       # Interactive How to Play rules modal
 │       ├── LeaderboardModal.jsx     # Live in-game rankings modal
 │       ├── GoldButton.jsx           # Reusable gold CTA button
 │       ├── DossierBG.jsx            # Subtle ruled dossier card background
 │       ├── constants.js             # Colors, fonts, avatar palette & Moroccan categories
 │       ├── helpers.js               # Random & shuffle utilities
 │       └── sound.js                 # Offline Web Audio SFX & haptic feedback engine
-├── capacitor.config.json            # Capacitor app ID, app name ("الغريب") & webDir
-├── index.html                       # Viewport, RTL root & Arabic Google Fonts
+├── capacitor.config.json            # Capacitor app ID, app name & webDir
+├── index.html                       # Viewport, root & Google Fonts
 ├── package.json                     # Dependencies & npm scripts
 └── vite.config.js                   # Vite + React + Tailwind v4 configuration
 ```
