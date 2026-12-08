@@ -1,0 +1,7 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1024" height="1024" rx="232" fill="#0F1115"/>
+  <rect x="58" y="58" width="908" height="908" rx="190" stroke="#C9A15A" stroke-width="16"/>
+  <text x="502" y="716" text-anchor="middle" fill="#E4C98A" font-size="630" font-weight="700" font-family="Arial, Tahoma, sans-serif">غ</text>
+  <circle cx="623" cy="232" r="51" fill="#A64B4B"/>
+  <circle cx="623" cy="232" r="20" fill="#EDE6D6"/>
+</svg>

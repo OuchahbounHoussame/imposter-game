@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
-import { COLORS, DISPLAY_FONT, BODY_FONT, CATEGORIES, CAT_NAMES } from "./components/constants";
+import { Sun, Moon, Volume2, VolumeX, Trophy, HelpCircle } from "lucide-react";
+import { COLORS, DISPLAY_FONT, BODY_FONT, CATEGORIES, CAT_NAMES, AVATAR_COLORS } from "./components/constants";
 import { randInt, shuffle } from "./components/helpers";
 import LeaderboardModal from "./components/LeaderboardModal";
+import HowToPlayModal from "./components/HowToPlayModal";
 import SetupPhase from "./components/SetupPhase";
 import PassingPhase from "./components/PassingPhase";
 import DiscussPhase from "./components/DiscussPhase";
@@ -11,11 +13,11 @@ import ImpostorGuessPhase from "./components/ImpostorGuessPhase";
 import FinalPhase from "./components/FinalPhase";
 import GameIntro from "./components/GameIntro";
 
-import { setSoundMuted } from "./components/sound";
+import { setSoundMuted, playClick } from "./components/sound";
 
 export default function App() {
-  // ── Intro ──────────────────────────────────────────────────────────────
-  const [showIntro, setShowIntro] = useState(true);
+  // ── Intro ("launch" on first open ~3s | "round" on game start ~1s | null) ──
+  const [introMode, setIntroMode] = useState("launch");
   const [soundMuted, setMutedState] = useState(false);
 
   const toggleSound = () => {
@@ -46,7 +48,27 @@ export default function App() {
   const toggleTheme = () => setTheme((prev) => (prev === "light" ? "dark" : "light"));
 
   const [playerCount, setPlayerCount] = useState(5);
-  const [names, setNames] = useState(["", "", "", "", ""]);
+  const [names, setNames] = useState(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = JSON.parse(localStorage.getItem("imposter_player_names") || "null");
+        if (Array.isArray(saved) && saved.length >= 3) return saved;
+      } catch {
+        // ignore invalid storage
+      }
+    }
+    return ["", "", "", "", ""];
+  });
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem("imposter_player_names", JSON.stringify(names));
+      } catch {
+        // ignore storage quota errors
+      }
+    }
+  }, [names]);
   const [category, setCategory] = useState("عشوائي");
   const [word, setWord] = useState("");
   const [catUsed, setCatUsed] = useState("");
@@ -56,12 +78,28 @@ export default function App() {
   const [flipped, setFlipped] = useState(false);
   const [advancing, setAdvancing] = useState(false);
 
+  const [timerDuration, setTimerDuration] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("imposter_timer_duration");
+      if (saved !== null) return parseInt(saved, 10);
+    }
+    return 0; // Default: بدون تايمر (مفتوح)
+  });
+
+  const updateTimerDuration = (dur) => {
+    setTimerDuration(dur);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("imposter_timer_duration", dur.toString());
+    }
+  };
+
   const [seconds, setSeconds] = useState(180);
   const [running, setRunning] = useState(false);
   const intervalRef = useRef(null);
 
   const [scores, setScores] = useState([0, 0, 0, 0, 0]);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [showHowToPlay, setShowHowToPlay] = useState(false);
 
   const [voterIndex, setVoterIndex] = useState(0);
   const [votes, setVotes] = useState([]);
@@ -115,7 +153,7 @@ export default function App() {
     setCurrent(0);
     setFlipped(false);
     setAdvancing(false);
-    setSeconds(180);
+    setSeconds(timerDuration > 0 ? timerDuration : 180);
     setRunning(false);
     setVoterIndex(0);
     setVotes(Array(playerCount).fill(null));
@@ -144,6 +182,8 @@ export default function App() {
       if (current + 1 < playerCount) {
         setCurrent((c) => c + 1);
       } else {
+        setSeconds(timerDuration > 0 ? timerDuration : 180);
+        setRunning(timerDuration > 0);
         setPhase("discuss");
       }
     }, 650);
@@ -223,131 +263,286 @@ export default function App() {
       .sort((a, b) => scores[b] - scores[a]);
   }
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [phase]);
+
   const showLbButton = phase !== "setup" && phase !== "passing";
+
+  const introPlayers = names.some((n) => n && n.trim())
+    ? names.map((n, i) => ({
+        name: n && n.trim() ? n.trim() : `اللاعب ${i + 1}`,
+        color: AVATAR_COLORS[i % AVATAR_COLORS.length],
+      }))
+    : [];
 
   return (
     <>
-      {/* ── Intro (position:fixed, z=9999 — game renders beneath) ── */}
-      {showIntro && (
-        <GameIntro onFinish={() => setShowIntro(false)} />
+      {/* ── Suspect Lineup Intro (position:fixed, z=9999) ── */}
+      {introMode && (
+        <GameIntro
+          key={introMode}
+          players={introPlayers}
+          shortMode={introMode === "round"}
+          autoAdvance={introMode === "round"}
+          onFinish={() => setIntroMode(null)}
+        />
       )}
 
       <div
         dir="rtl"
         style={{
-        minHeight: "100svh",
-        background: `radial-gradient(1200px 600px at 50% -10%, ${COLORS.panel}, ${COLORS.ink})`,
-        fontFamily: BODY_FONT,
-        color: COLORS.cream,
-        position: "relative",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "flex-start",
-        alignItems: "center",
-        padding: "24px 16px",
-      }}
-    >
-      {/* Theme toggle */}
-      <button
-        onClick={toggleTheme}
-        className="btn-interactive"
-        style={{
-          position: "absolute",
-          top: 16,
-          right: 16,
-          background: COLORS.panelSoft,
-          border: `1px solid ${COLORS.gold}`,
-          color: COLORS.goldSoft,
-          borderRadius: "50%",
-          width: 32,
-          height: 32,
+          minHeight: "100dvh",
+          width: "100%",
+          background: `radial-gradient(1000px 520px at 50% 0%, ${COLORS.panel}, ${COLORS.ink})`,
+          fontFamily: BODY_FONT,
+          color: COLORS.cream,
+          position: "relative",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          cursor: "pointer",
-          zIndex: 20,
-          fontSize: 16,
+          flexDirection: "column",
+          paddingTop: "calc(env(safe-area-inset-top, 0px) + 12px)",
+          paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 18px)",
+          paddingLeft: 16,
+          paddingRight: 16,
+          visibility: introMode === "launch" ? "hidden" : "visible",
+          pointerEvents: introMode ? "none" : "auto",
         }}
-        aria-label="Toggle Theme"
       >
-        {theme === "light" ? "🌙" : "☀️"}
-      </button>
-
-      {/* Sound toggle */}
-      <button
-        onClick={toggleSound}
-        className="btn-interactive"
-        style={{
-          position: "absolute",
-          top: 16,
-          right: 56,
-          background: COLORS.panelSoft,
-          border: `1px solid ${COLORS.gold}`,
-          color: COLORS.goldSoft,
-          borderRadius: "50%",
-          width: 32,
-          height: 32,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          cursor: "pointer",
-          zIndex: 20,
-          fontSize: 14,
-        }}
-        aria-label="Toggle Sound"
-      >
-        {soundMuted ? "🔇" : "🔊"}
-      </button>
-
-      {/* Leaderboard toggle */}
-      {showLbButton && (
-        <button
-          onClick={() => setShowLeaderboard(true)}
+        {/* ── Slim Top App Bar ── */}
+        <header
           style={{
-            position: "absolute",
-            top: 16,
-            left: 16,
-            background: COLORS.panelSoft,
-            border: `1px solid ${COLORS.gold}`,
-            color: COLORS.goldSoft,
-            borderRadius: 20,
-            padding: "6px 14px",
-            fontSize: 12,
-            cursor: "pointer",
+            width: "100%",
+            maxWidth: 440,
+            margin: "0 auto",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            minHeight: 40,
+            flexShrink: 0,
             zIndex: 20,
           }}
         >
-          الترتيب
-        </button>
-      )}
-
-      {/* Leaderboard modal */}
-      {showLeaderboard && (
-        <LeaderboardModal
-          setShowLeaderboard={setShowLeaderboard}
-          sortedIdx={sortedIdx}
-          playerLabel={playerLabel}
-          scores={scores}
-        />
-      )}
-
-      <div style={{ width: "100%", maxWidth: 440, margin: "0 auto" }}>
-        <div className="text-center mb-6">
-          <div
-            style={{
-              fontFamily: DISPLAY_FONT,
-              color: COLORS.gold,
-              fontSize: 34,
-              letterSpacing: 1,
-              textShadow: "0 2px 12px rgba(201,161,90,0.25)",
-            }}
-          >
-            الغريب
+          {/* Right side (RTL start): Compact brand on non-setup phases, or How-to-Play pill on setup */}
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            {phase !== "setup" ? (
+              <>
+                <img
+                  src="/logo-mascot.png"
+                  alt="الغريب"
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 9,
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
+                  }}
+                />
+                <span
+                  style={{
+                    fontFamily: DISPLAY_FONT,
+                    color: COLORS.gold,
+                    fontSize: 22,
+                    fontWeight: 700,
+                    letterSpacing: 0.4,
+                  }}
+                >
+                  الغريب
+                </span>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  playClick();
+                  setShowHowToPlay(true);
+                }}
+                className="btn-interactive"
+                style={{
+                  background: COLORS.panelSoft,
+                  border: `1px solid ${COLORS.hairline}`,
+                  color: COLORS.goldSoft,
+                  borderRadius: 20,
+                  padding: "6px 12px",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
+                <HelpCircle size={15} />
+                <span>كيفاش نلعبو؟</span>
+              </button>
+            )}
           </div>
-          <div style={{ color: COLORS.muted, fontSize: 13, marginTop: 2 }}>
-            ملف سري &middot; لعبة الكلمة المخفية
+
+          {/* Left side (RTL end): Action buttons (HowToPlay, Leaderboard, Sound, Theme) */}
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            {phase !== "setup" && (
+              <button
+                type="button"
+                onClick={() => {
+                  playClick();
+                  setShowHowToPlay(true);
+                }}
+                className="btn-interactive"
+                style={{
+                  background: COLORS.panelSoft,
+                  border: `1px solid ${COLORS.hairline}`,
+                  color: COLORS.goldSoft,
+                  borderRadius: "50%",
+                  width: 34,
+                  height: 34,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                }}
+                aria-label="كيفاش نلعبو؟"
+              >
+                <HelpCircle size={16} />
+              </button>
+            )}
+            {showLbButton && (
+              <button
+                type="button"
+                onClick={() => {
+                  playClick();
+                  setShowLeaderboard(true);
+                }}
+                className="btn-interactive"
+                style={{
+                  background: COLORS.panelSoft,
+                  border: `1px solid ${COLORS.gold}`,
+                  color: COLORS.goldSoft,
+                  borderRadius: 20,
+                  padding: "6px 12px",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 5,
+                }}
+              >
+                <Trophy size={14} />
+                <span>الترتيب</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                playClick();
+                toggleSound();
+              }}
+              className="btn-interactive"
+              style={{
+                background: COLORS.panelSoft,
+                border: `1px solid ${COLORS.hairline}`,
+                color: COLORS.goldSoft,
+                borderRadius: "50%",
+                width: 34,
+                height: 34,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+              }}
+              aria-label="Toggle Sound"
+            >
+              {soundMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                playClick();
+                toggleTheme();
+              }}
+              className="btn-interactive"
+              style={{
+                background: COLORS.panelSoft,
+                border: `1px solid ${COLORS.hairline}`,
+                color: COLORS.goldSoft,
+                borderRadius: "50%",
+                width: 34,
+                height: 34,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+              }}
+              aria-label="Toggle Theme"
+            >
+              {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
+            </button>
           </div>
-        </div>
+        </header>
+
+        {/* How to play modal */}
+        {showHowToPlay && (
+          <HowToPlayModal onClose={() => setShowHowToPlay(false)} />
+        )}
+
+        {/* Leaderboard modal */}
+        {showLeaderboard && (
+          <LeaderboardModal
+            setShowLeaderboard={setShowLeaderboard}
+            sortedIdx={sortedIdx}
+            playerLabel={playerLabel}
+            scores={scores}
+          />
+        )}
+
+        {/* ── Balanced Centered Main Stage (safe scroll when content is tall) ── */}
+        <main
+          style={{
+            flex: 1,
+            width: "100%",
+            maxWidth: 440,
+            margin: "0 auto",
+            display: "flex",
+            flexDirection: "column",
+            paddingTop: 8,
+            paddingBottom: 12,
+          }}
+        >
+          <div style={{ width: "100%", margin: "auto 0" }}>
+            {phase === "setup" && (
+              <div className="text-center mb-4">
+                <img
+                  src="/logo-mascot.png"
+                  alt="شعار لعبة الغريب"
+                  className="animate-mascot-float"
+                  style={{
+                    width: 82,
+                    height: 82,
+                    borderRadius: 22,
+                    display: "block",
+                    margin: "0 auto 10px",
+                    border: `1.5px solid rgba(201, 161, 90, 0.5)`,
+                  }}
+                />
+                <div
+                  style={{
+                    fontFamily: DISPLAY_FONT,
+                    color: COLORS.gold,
+                    fontSize: 40,
+                    fontWeight: 700,
+                    lineHeight: 1.4,
+                    marginBottom: 8,
+                    letterSpacing: 0.5,
+                    textShadow: "0 3px 16px rgba(201,161,90,0.3)",
+                  }}
+                >
+                  الغريب
+                </div>
+                <div style={{ color: COLORS.muted, fontSize: 13.5, fontWeight: 600 }}>
+                  ملف سري &middot; لعبة الكلمة المخفية
+                </div>
+              </div>
+            )}
 
         {/* ---- SETUP ---- */}
         {phase === "setup" && (
@@ -358,6 +553,8 @@ export default function App() {
             setNames={setNames}
             category={category}
             setCategory={setCategory}
+            timerDuration={timerDuration}
+            setTimerDuration={updateTimerDuration}
             startGame={startGame}
             scores={scores}
             resetScores={resetScores}
@@ -389,6 +586,8 @@ export default function App() {
             setRunning={setRunning}
             fmtTime={fmtTime}
             goToVoting={goToVoting}
+            timerDuration={timerDuration}
+            setTimerDuration={updateTimerDuration}
           />
         )}
 
@@ -441,7 +640,8 @@ export default function App() {
             resetRound={resetRound}
           />
         )}
-      </div>
+          </div>
+        </main>
       </div>
     </>
   );

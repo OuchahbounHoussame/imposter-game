@@ -27,8 +27,7 @@ export default function VotingPhase({
         display: "flex",
         flexDirection: "column",
         gap: "16px",
-        maxHeight: "80vh",
-        overflowY: "auto",
+        boxShadow: "0 16px 40px rgba(0, 0, 0, 0.28)",
       }}
     >
       <div style={{ color: COLORS.muted, fontSize: 13, textAlign: "center" }}>

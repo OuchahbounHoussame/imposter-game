@@ -11,8 +11,19 @@ export const COLORS = {
   hairline: "var(--color-hairline, #33363F)",
 };
 
-export const DISPLAY_FONT = "'Amiri', 'Traditional Arabic', Georgia, serif";
-export const BODY_FONT = "'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif";
+export const DISPLAY_FONT = "'Aref Ruqaa', 'Amiri', Georgia, serif";
+export const BODY_FONT = "'Cairo', 'Segoe UI', Tahoma, sans-serif";
+
+export const AVATAR_COLORS = [
+  "#E09F3E",
+  "#5C9EAD",
+  "#D96B6B",
+  "#7FB069",
+  "#9B72CF",
+  "#E07A5F",
+  "#4EA8DE",
+  "#E6B89C",
+];
 
 export const CATEGORIES = {
   "أكلات مغربية": ["كسكس", "طاجين", "رفيسة", "حريرة", "بسطيلة", "مسمن", "رغايف", "طنجية", "زعلوك", "شباكية", "سلو", "بغرير"],

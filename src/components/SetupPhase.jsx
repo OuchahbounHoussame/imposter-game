@@ -1,7 +1,30 @@
 import React, { useState } from "react";
-import { COLORS, CAT_NAMES } from "./constants";
+import {
+  Users,
+  FolderOpen,
+  Dices,
+  ArrowRight,
+  ArrowLeft,
+  Shuffle,
+  UtensilsCrossed,
+  Clapperboard,
+  GraduationCap,
+  Smartphone,
+  PawPrint,
+  Trophy,
+  Briefcase,
+  Apple,
+  Globe,
+  Timer,
+  Infinity as InfinityIcon,
+  Zap,
+  Clock,
+  Hourglass,
+  RotateCcw,
+} from "lucide-react";
+import { COLORS, CAT_NAMES, AVATAR_COLORS } from "./constants";
 import GoldButton from "./GoldButton";
-import { playClick } from "./sound";
+import { playClick, playSelect } from "./sound";
 
 // Moroccan funny preset names generator pool
 const FUNNY_NAMES = [
@@ -20,17 +43,24 @@ const FUNNY_NAMES = [
 ];
 
 const CAT_ICONS = {
-  "عشوائي": "🎲",
-  "أكلات مغربية": "🍲",
-  "أفلام ومسلسلات": "🎬",
-  "ذكريات المدرسة والحومة": "🏫",
-  "تطبيقات وسوشيال ميديا": "📱",
-  "حيوانات": "🦁",
-  "رياضة": "⚽",
-  "مهن": "👨‍🍳",
-  "فواكه": "🍎",
-  "بلدان": "🇲🇦",
+  "عشوائي": Shuffle,
+  "أكلات مغربية": UtensilsCrossed,
+  "أفلام ومسلسلات": Clapperboard,
+  "ذكريات المدرسة والحومة": GraduationCap,
+  "تطبيقات وسوشيال ميديا": Smartphone,
+  "حيوانات": PawPrint,
+  "رياضة": Trophy,
+  "مهن": Briefcase,
+  "فواكه": Apple,
+  "بلدان": Globe,
 };
+
+const TIMER_OPTIONS = [
+  { label: "بدون تايمر", sub: "مفتوح", sec: 0, icon: InfinityIcon },
+  { label: "1 دقيقة", sub: "60 ثانية", sec: 60, icon: Zap },
+  { label: "2 دقائق", sub: "120 ثانية", sec: 120, icon: Clock },
+  { label: "3 دقائق", sub: "180 ثانية", sec: 180, icon: Hourglass },
+];
 
 export default function SetupPhase({
   playerCount,
@@ -39,11 +69,14 @@ export default function SetupPhase({
   setNames,
   category,
   setCategory,
+  timerDuration = 0,
+  setTimerDuration,
   startGame,
   scores,
   resetScores,
 }) {
-  const [step, setStep] = useState(1); // Step 1: Characters/Players -> Step 2: Category selection
+  const [step, setStep] = useState(1);
+  const [popKey, setPopKey] = useState({ count: 0, cat: 0, timer: 0 });
 
   const handleResetScores = () => {
     playClick();
@@ -51,26 +84,40 @@ export default function SetupPhase({
   };
 
   const generateRandomNames = () => {
-    playClick();
+    playSelect();
     const shuffled = [...FUNNY_NAMES].sort(() => Math.random() - 0.5);
     const newNames = Array.from({ length: playerCount }).map((_, i) => shuffled[i % shuffled.length]);
     setNames(newNames);
   };
 
-  const adjustCount = (delta) => {
-    playClick();
-    const next = Math.max(3, Math.min(8, playerCount + delta));
-    setPlayerCount(next);
+  const selectPlayerCount = (num) => {
+    playSelect();
+    setPlayerCount(num);
+    setPopKey((k) => ({ ...k, count: k.count + 1 }));
+  };
+
+  const selectCategory = (catName) => {
+    playSelect();
+    setCategory(catName);
+    setPopKey((k) => ({ ...k, cat: k.cat + 1 }));
+  };
+
+  const selectTimer = (sec) => {
+    playSelect();
+    if (setTimerDuration) setTimerDuration(sec);
+    setPopKey((k) => ({ ...k, timer: k.timer + 1 }));
   };
 
   const goToCategoryStep = () => {
     playClick();
     setStep(2);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   const goBackToPlayersStep = () => {
     playClick();
     setStep(1);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   return (
@@ -78,29 +125,49 @@ export default function SetupPhase({
       style={{
         background: COLORS.panel,
         border: `1px solid ${COLORS.hairline}`,
-        borderRadius: 14,
-        padding: "20px",
+        borderRadius: 16,
+        padding: "18px 16px",
         display: "flex",
         flexDirection: "column",
-        gap: "18px",
-        maxHeight: "82vh",
-        overflowY: "auto",
+        gap: "16px",
+        width: "100%",
+        boxShadow: "0 16px 40px rgba(0, 0, 0, 0.28)",
       }}
-      className="shadow-xl animate-phase-entry"
+      className="animate-phase-entry"
     >
       {/* Confidential Dossier Top Header */}
-      <div className="flex items-center justify-between border-b border-[#33363F] pb-3">
+      <div
+        className="flex items-center justify-between pb-3"
+        style={{ borderBottom: `1px solid ${COLORS.hairline}` }}
+      >
         <div className="flex items-center gap-2">
           {step === 2 && (
             <button
+              type="button"
               onClick={goBackToPlayersStep}
-              className="btn-interactive text-[#E4C98A] text-sm font-bold ml-1 px-2 py-0.5 rounded bg-[#22262F] border border-[#33363F]"
+              className="btn-interactive text-xs font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1"
+              style={{
+                color: COLORS.goldSoft,
+                background: COLORS.panelSoft,
+                border: `1px solid ${COLORS.hairline}`,
+                cursor: "pointer",
+              }}
             >
-              ← رجوع
+              <ArrowRight size={14} />
+              <span>رجوع</span>
             </button>
           )}
-          <span className="text-xl">{step === 1 ? "👥" : "📁"}</span>
-          <span style={{ color: COLORS.goldSoft, fontSize: 16, fontWeight: 700 }}>
+          <span
+            style={{
+              color: COLORS.gold,
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {step === 1 ? <Users size={19} /> : <FolderOpen size={19} />}
+          </span>
+          <span style={{ color: COLORS.goldSoft, fontSize: 15, fontWeight: 700 }}>
             {step === 1 ? "إعداد اللاعبين" : "تحديد الفئة"}
           </span>
         </div>
@@ -113,7 +180,8 @@ export default function SetupPhase({
             fontSize: 11,
             fontWeight: 700,
             transform: "rotate(-3deg)",
-            letterSpacing: 1,
+            letterSpacing: 0.5,
+            whiteSpace: "nowrap",
           }}
         >
           {step === 1 ? "خطوة 1 من 2" : "خطوة 2 من 2"}
@@ -123,47 +191,31 @@ export default function SetupPhase({
       {/* ── STEP 1: PLAYERS & CHARACTERS SETUP ────────────────────────────── */}
       {step === 1 && (
         <div className="flex flex-col gap-4 animate-phase-entry">
-          {/* 1. Player Count Stepper & Quick Pills */}
+          {/* 1. Player Count Quick Pills */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span style={{ color: COLORS.goldSoft, fontSize: 14, fontWeight: 600 }}>
-                عدد اللاعبين: <span style={{ color: COLORS.cream, fontWeight: 700, fontSize: 16 }}>{playerCount}</span>
+              <span style={{ color: COLORS.goldSoft, fontSize: 13, fontWeight: 700 }}>
+                عدد اللاعبين
               </span>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => adjustCount(-1)}
-                  disabled={playerCount <= 3}
-                  className="btn-interactive w-8 h-8 rounded-lg bg-[#22262F] border border-[#33363F] text-[#EDE6D6] font-bold disabled:opacity-40"
-                >
-                  -
-                </button>
-                <button
-                  onClick={() => adjustCount(1)}
-                  disabled={playerCount >= 8}
-                  className="btn-interactive w-8 h-8 rounded-lg bg-[#22262F] border border-[#33363F] text-[#EDE6D6] font-bold disabled:opacity-40"
-                >
-                  +
-                </button>
-              </div>
             </div>
 
-            {/* Quick Pills */}
             <div className="flex justify-between gap-1.5">
               {[3, 4, 5, 6, 7, 8].map((num) => {
                 const isSelected = playerCount === num;
                 return (
                   <button
-                    key={num}
-                    onClick={() => {
-                      playClick();
-                      setPlayerCount(num);
-                    }}
-                    className="btn-interactive flex-1 py-2 rounded-lg text-xs font-bold transition-all"
+                    key={`${num}-${isSelected ? popKey.count : 0}`}
+                    type="button"
+                    onClick={() => selectPlayerCount(num)}
+                    className={`btn-interactive flex-1 py-2.5 rounded-xl text-sm font-bold transition-all ${
+                      isSelected ? "animate-select-pop" : ""
+                    }`}
                     style={{
                       background: isSelected ? COLORS.gold : COLORS.panelSoft,
                       color: isSelected ? COLORS.ink : COLORS.cream,
-                      border: `1px solid ${isSelected ? COLORS.goldSoft : COLORS.hairline}`,
-                      boxShadow: isSelected ? "0 0 10px rgba(201, 161, 90, 0.3)" : "none",
+                      border: `1.5px solid ${isSelected ? COLORS.goldSoft : COLORS.hairline}`,
+                      boxShadow: isSelected ? "0 0 12px rgba(201, 161, 90, 0.35)" : "none",
+                      cursor: "pointer",
                     }}
                   >
                     {num}
@@ -176,74 +228,195 @@ export default function SetupPhase({
           {/* 2. Player Names & Funny Name Generator */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span style={{ color: COLORS.goldSoft, fontSize: 14, fontWeight: 600 }}>أسماء اللاعبين</span>
+              <span style={{ color: COLORS.goldSoft, fontSize: 13, fontWeight: 700 }}>أسماء اللاعبين</span>
               <button
+                type="button"
                 onClick={generateRandomNames}
-                className="btn-interactive text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#22262F] border border-[#C9A15A]/40 text-[#E4C98A] flex items-center gap-1"
+                className="btn-interactive text-xs font-semibold px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5"
+                style={{
+                  background: COLORS.panelSoft,
+                  border: `1px solid ${COLORS.gold}`,
+                  color: COLORS.goldSoft,
+                  cursor: "pointer",
+                }}
               >
-                <span>🎲</span>
+                <Dices size={14} />
                 <span>أسماء مغربية</span>
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              {names.map((n, i) => (
-                <input
-                  key={i}
-                  value={n}
-                  onChange={(e) => {
-                    const arr = [...names];
-                    arr[i] = e.target.value;
-                    setNames(arr);
-                  }}
-                  placeholder={`اللاعب ${i + 1}`}
-                  style={{
-                    background: COLORS.panelSoft,
-                    border: `1px solid ${COLORS.hairline}`,
-                    color: COLORS.cream,
-                    borderRadius: 8,
-                    padding: "8px 12px",
-                    fontSize: 13,
-                    textAlign: "right",
-                  }}
-                />
-              ))}
+              {names.map((n, i) => {
+                const avatarColor = AVATAR_COLORS[i % AVATAR_COLORS.length];
+                const trimmed = n.trim();
+                const badgeText = trimmed ? trimmed[0] : String(i + 1);
+                return (
+                  <div
+                    key={i}
+                    className="player-input-box"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                      background: COLORS.panelSoft,
+                      border: `1px solid ${COLORS.hairline}`,
+                      borderRadius: 10,
+                      padding: "6px 10px 6px 8px",
+                      minWidth: 0,
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: 24,
+                        height: 24,
+                        borderRadius: "50%",
+                        background: `${avatarColor}26`,
+                        border: `1.5px solid ${avatarColor}`,
+                        color: avatarColor,
+                        fontSize: 11,
+                        fontWeight: 800,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {badgeText}
+                    </span>
+                    <input
+                      value={n}
+                      onChange={(e) => {
+                        const arr = [...names];
+                        arr[i] = e.target.value;
+                        setNames(arr);
+                      }}
+                      placeholder={`اللاعب ${i + 1}`}
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        outline: "none",
+                        boxShadow: "none",
+                        color: COLORS.cream,
+                        fontSize: 13,
+                        textAlign: "right",
+                        width: "100%",
+                        minWidth: 0,
+                        padding: "3px 0",
+                      }}
+                    />
+                  </div>
+                );
+              })}
             </div>
           </div>
 
           {/* Go to Step 2 Button */}
-          <GoldButton onClick={goToCategoryStep}>تحديد الفئة ←</GoldButton>
+          <GoldButton
+            onClick={goToCategoryStep}
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+          >
+            <span>تحديد الفئة</span>
+            <ArrowLeft size={17} />
+          </GoldButton>
         </div>
       )}
 
       {/* ── STEP 2: CATEGORY SELECTION & START GAME ───────────────────────── */}
       {step === 2 && (
-        <div className="flex flex-col gap-4 animate-phase-entry">
+        <div className="flex flex-col gap-3.5 animate-phase-entry">
           <div>
-            <div style={{ color: COLORS.goldSoft, fontSize: 14, fontWeight: 600, marginBottom: 10 }}>
-              اختر فئة الكلمات المطلوبة:
+            <div style={{ color: COLORS.goldSoft, fontSize: 13, fontWeight: 700, marginBottom: 8, textAlign: "right" }}>
+              اختر فئة الكلمات:
             </div>
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 gap-2">
               {["عشوائي", ...CAT_NAMES].map((catName) => {
                 const isSelected = category === catName;
-                const icon = CAT_ICONS[catName] || "📁";
+                const IconComp = CAT_ICONS[catName] || FolderOpen;
                 return (
                   <button
-                    key={catName}
-                    onClick={() => {
-                      playClick();
-                      setCategory(catName);
-                    }}
-                    className="btn-interactive flex flex-col items-center justify-center p-3 rounded-xl text-center transition-all"
+                    key={`${catName}-${isSelected ? popKey.cat : 0}`}
+                    type="button"
+                    onClick={() => selectCategory(catName)}
+                    className={`btn-interactive flex items-center gap-2 px-3 py-2.5 rounded-xl text-right transition-all min-w-0 ${
+                      isSelected ? "animate-select-pop" : ""
+                    }`}
                     style={{
                       background: isSelected ? "rgba(201, 161, 90, 0.2)" : COLORS.panelSoft,
                       border: `1.5px solid ${isSelected ? COLORS.gold : COLORS.hairline}`,
                       color: isSelected ? COLORS.goldSoft : COLORS.cream,
-                      boxShadow: isSelected ? "0 0 14px rgba(201, 161, 90, 0.3)" : "none",
+                      boxShadow: isSelected ? "0 0 12px rgba(201, 161, 90, 0.28)" : "none",
+                      cursor: "pointer",
                     }}
                   >
-                    <span className="text-2xl mb-1">{icon}</span>
-                    <span className="text-xs font-semibold">{catName}</span>
+                    <IconComp
+                      size={17}
+                      className="shrink-0"
+                      style={{ color: isSelected ? COLORS.gold : COLORS.goldSoft }}
+                    />
+                    <span className="text-xs font-semibold leading-tight truncate">{catName}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Discussion Timer Setting */}
+          <div
+            style={{
+              background: COLORS.panelSoft,
+              border: `1px solid ${COLORS.hairline}`,
+              borderRadius: 12,
+              padding: "10px 12px",
+            }}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-1.5">
+                <Timer size={15} style={{ color: COLORS.gold }} />
+                <span style={{ color: COLORS.goldSoft, fontSize: 12, fontWeight: 700 }}>
+                  وقت النقاش والتفكير
+                </span>
+              </div>
+              <span
+                style={{
+                  color: timerDuration === 0 ? COLORS.muted : COLORS.gold,
+                  fontSize: 11,
+                  fontWeight: 700,
+                }}
+              >
+                {timerDuration === 0 ? "مفتوح (بدون تايمر)" : `${Math.floor(timerDuration / 60)} دقيقة`}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5">
+              {TIMER_OPTIONS.map((opt) => {
+                const isSelected = timerDuration === opt.sec;
+                const IconComp = opt.icon;
+                return (
+                  <button
+                    key={`${opt.sec}-${isSelected ? popKey.timer : 0}`}
+                    type="button"
+                    onClick={() => selectTimer(opt.sec)}
+                    className={`btn-interactive flex items-center justify-between py-2 px-2.5 rounded-lg transition-all min-w-0 ${
+                      isSelected ? "animate-select-pop" : ""
+                    }`}
+                    style={{
+                      background: isSelected ? COLORS.gold : COLORS.panel,
+                      color: isSelected ? COLORS.ink : COLORS.cream,
+                      border: `1px solid ${isSelected ? COLORS.goldSoft : COLORS.hairline}`,
+                      boxShadow: isSelected ? "0 0 10px rgba(201, 161, 90, 0.3)" : "none",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold">
+                      <IconComp size={14} />
+                      <span>{opt.label}</span>
+                    </span>
+                    <span
+                      className="text-[10px] font-semibold"
+                      style={{ color: isSelected ? "#3d2b07" : COLORS.muted }}
+                    >
+                      {opt.sub}
+                    </span>
                   </button>
                 );
               })}
@@ -251,19 +424,37 @@ export default function SetupPhase({
           </div>
 
           {/* Launch Game Button */}
-          <GoldButton onClick={startGame}>ابدأ اللعبة ←</GoldButton>
+          <GoldButton
+            onClick={startGame}
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+          >
+            <span>ابدأ اللعبة</span>
+            <ArrowLeft size={17} />
+          </GoldButton>
         </div>
       )}
 
       {scores.some((s) => s > 0) && (
-        <div className="flex items-center justify-between pt-2 border-t border-[#33363F]" style={{ fontSize: 12, color: COLORS.muted }}>
+        <div
+          className="flex items-center justify-between pt-2"
+          style={{ borderTop: `1px solid ${COLORS.hairline}`, fontSize: 12, color: COLORS.muted }}
+        >
           <span>عندكم نقط محفوظة من جولة سابقة</span>
           <button
+            type="button"
             onClick={handleResetScores}
-            className="btn-interactive"
-            style={{ color: COLORS.redStamp, background: "transparent", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}
+            className="btn-interactive inline-flex items-center gap-1"
+            style={{
+              color: COLORS.redStamp,
+              background: "transparent",
+              border: "none",
+              cursor: "pointer",
+              fontSize: 12,
+              fontWeight: 700,
+            }}
           >
-            تصفير النقط
+            <RotateCcw size={13} />
+            <span>تصفير النقط</span>
           </button>
         </div>
       )}

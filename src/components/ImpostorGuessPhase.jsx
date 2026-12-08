@@ -34,8 +34,7 @@ export default function ImpostorGuessPhase({
         display: "flex",
         flexDirection: "column",
         gap: "16px",
-        maxHeight: "80vh",
-        overflowY: "auto",
+        boxShadow: "0 16px 40px rgba(0, 0, 0, 0.28)",
       }}
     >
       <div>
@@ -84,7 +83,7 @@ export default function ImpostorGuessPhase({
       {guessPicked && (
         <div className="flex flex-col gap-3 animate-phase-entry">
           <div style={{ color: guessPicked === word ? COLORS.greenStamp : COLORS.redStamp, fontSize: 15, fontWeight: 700 }}>
-            {guessPicked === word ? "صحيح! ربحتي نقطة 🎯" : `غالط، الكلمة كانت: ${word}`}
+            {guessPicked === word ? "صحيح! ربحتي نقطة" : `غالط، الكلمة كانت: ${word}`}
           </div>
           <GoldButton onClick={() => setPhase("final")}>شوف الترتيب</GoldButton>
         </div>

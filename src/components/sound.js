@@ -25,8 +25,20 @@ export function getSoundMuted() {
   return isMuted;
 }
 
+// Subtle haptic vibration helper (works on Android WebView & modern mobile browsers)
+export function haptic(pattern = 12) {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(pattern);
+    }
+  } catch {
+    // Ignore on unsupported devices
+  }
+}
+
 // 1. Soft Tactile Click for Buttons
 export function playClick() {
+  haptic(10);
   if (isMuted) return;
   try {
     const ctx = getAudioContext();
@@ -51,8 +63,91 @@ export function playClick() {
   }
 }
 
+// 1b. Crisp Selection Pop (pills, categories, timer options)
+export function playSelect() {
+  haptic(14);
+  if (isMuted) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(860, ctx.currentTime + 0.065);
+
+    gain.gain.setValueAtTime(0.14, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.075);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start();
+    osc.stop(ctx.currentTime + 0.08);
+  } catch (e) {
+    console.warn('Audio playback error', e);
+  }
+}
+
+// 1c. Mechanical "Tek Tek" Flashlight Sweep Tick
+export function playSweepTick(pitch = 1) {
+  haptic(8);
+  if (isMuted) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(320 * pitch, now);
+    osc.frequency.exponentialRampToValueAtTime(110 * pitch, now + 0.035);
+
+    gain.gain.setValueAtTime(0.07, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.045);
+  } catch (e) {
+    console.warn(e);
+  }
+}
+
+// 1d. Heavy Dossier Stamp Slam + Tension Bass
+export function playStampSlam() {
+  haptic([25, 30, 45]);
+  if (isMuted) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(38, now + 0.35);
+
+    gain.gain.setValueAtTime(0.32, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.42);
+  } catch (e) {
+    console.warn(e);
+  }
+}
+
 // 2. Card Flip / Swipe Whoosh Sound
 export function playCardFlip() {
+  haptic([12, 20, 18]);
   if (isMuted) return;
   try {
     const ctx = getAudioContext();
@@ -80,7 +175,7 @@ export function playCardFlip() {
   }
 }
 
-// 3. Timer Tick
+// 3. Timer Tick & Warning
 export function playTimerTick() {
   if (isMuted) return;
   try {
@@ -102,6 +197,63 @@ export function playTimerTick() {
 
     osc.start();
     osc.stop(ctx.currentTime + 0.03);
+  } catch (e) {
+    console.warn(e);
+  }
+}
+
+// Subtle urgent tick for last 5 seconds
+export function playTimerWarning() {
+  if (isMuted) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(900, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(450, ctx.currentTime + 0.08);
+
+    gain.gain.setValueAtTime(0.18, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start();
+    osc.stop(ctx.currentTime + 0.08);
+  } catch (e) {
+    console.warn(e);
+  }
+}
+
+// Gentle finish gong when timer reaches 0
+export function playTimerEnd() {
+  if (isMuted) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const notes = [587.33, 440]; // D5 -> A4
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.15);
+
+      gain.gain.setValueAtTime(0.2, now + idx * 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.15 + 0.5);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now + idx * 0.15);
+      osc.stop(now + idx * 0.15 + 0.5);
+    });
   } catch (e) {
     console.warn(e);
   }
